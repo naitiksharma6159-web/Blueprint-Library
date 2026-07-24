@@ -1,0 +1,74 @@
+name: Continuous Integration (CI Pipeline)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  # ==========================================
+  # Job 1: Backend Testing & Database Checks
+  # ==========================================
+  backend-ci:
+    name: Backend Test Suite & Health Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run Seed Database Script
+        run: |
+          python backend/seed.py
+        env:
+          DATABASE_URL: "sqlite:///./ebook_platform.db"
+          SECRET_KEY: "ci-pipeline-secret-key-12345"
+
+      - name: Execute API Layer Verification Tests
+        run: |
+          python backend/test_api.py
+        env:
+          DATABASE_URL: "sqlite:///./ebook_platform.db"
+          SECRET_KEY: "ci-pipeline-secret-key-12345"
+
+  # ==========================================
+  # Job 2: Frontend Build & Compilation Check
+  # ==========================================
+  frontend-ci:
+    name: Frontend Build & Bundle Verification
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Build Production Frontend Bundle
+        run: |
+          cd frontend
+          npm run build
+        env:
+          VITE_API_BASE_URL: "http://localhost:8000/api/v1"
