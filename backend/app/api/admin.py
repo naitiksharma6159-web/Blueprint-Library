@@ -1,4 +1,4 @@
-from typing import List, Any
+from typing import List, Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.api.deps import get_db, get_current_admin_user
@@ -9,6 +9,7 @@ from app.models.user import User
 from app.schemas.category import CategoryCreate, CategoryUpdate, CategoryResponse
 from app.schemas.book import BookCreate, BookUpdate, BookResponse, BookDetailResponse
 from app.schemas.chapter import ChapterCreate, ChapterUpdate, ChapterDetailResponse, ChapterTOCResponse
+from app.schemas.user import UserResponse
 from app.api.chapters import _build_chapter_response
 
 router = APIRouter()
@@ -281,3 +282,29 @@ def delete_chapter(
         )
     db.delete(chapter)
     db.commit()
+
+
+# ==========================================
+# USERS LIST & ACTIVITY (ADMIN)
+# ==========================================
+
+@router.get("/users", response_model=List[UserResponse])
+def get_all_users(
+    skip: int = 0,
+    limit: int = 100,
+    search: Optional[str] = None,
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin_user),
+) -> Any:
+    """
+    [Admin] Get list of all registered users with their email addresses and login timestamps.
+    """
+    query = db.query(User)
+    if search:
+        search_term = f"%{search.strip()}%"
+        query = query.filter(
+            (User.email.ilike(search_term)) | (User.full_name.ilike(search_term))
+        )
+    users = query.order_by(User.last_login_at.desc().nullslast(), User.created_at.desc()).offset(skip).limit(limit).all()
+    return users
+

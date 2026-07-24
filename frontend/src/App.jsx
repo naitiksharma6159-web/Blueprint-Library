@@ -25,6 +25,7 @@ const BookmarksPage = lazy(() => import('./pages/user/BookmarksPage').then(m => 
 const ProfilePage = lazy(() => import('./pages/user/ProfilePage').then(m => ({ default: m.ProfilePage })));
 
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage').then(m => ({ default: m.AdminUsersPage })));
 const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage').then(m => ({ default: m.AdminCategoriesPage })));
 const AdminBooksPage = lazy(() => import('./pages/admin/AdminBooksPage').then(m => ({ default: m.AdminBooksPage })));
 const AdminChaptersPage = lazy(() => import('./pages/admin/AdminChaptersPage').then(m => ({ default: m.AdminChaptersPage })));
@@ -89,6 +90,14 @@ export const App = () => {
                         element={
                           <AdminRoute>
                             <AdminDashboardPage />
+                          </AdminRoute>
+                        }
+                      />
+                      <Route
+                        path="/admin/users"
+                        element={
+                          <AdminRoute>
+                            <AdminUsersPage />
                           </AdminRoute>
                         }
                       />

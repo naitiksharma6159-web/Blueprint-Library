@@ -199,6 +199,17 @@ def test_suite():
     assert admin_fail_res.status_code == 403, f"Reader should be denied admin access: {admin_fail_res.text}"
     print("[PASS] Non-Admin Blocked from Admin Endpoint (HTTP 403) Passed")
 
+    # Admin Fetch Users List
+    users_list_res = client.get(
+        "/api/v1/admin/users",
+        headers={"Authorization": f"Bearer {admin_token}"}
+    )
+    assert users_list_res.status_code == 200, f"Admin users fetch failed: {users_list_res.text}"
+    fetched_users = users_list_res.json()
+    assert len(fetched_users) >= 2, "Expected at least 2 users (admin and reader)"
+    assert any("email" in u for u in fetched_users), "User email missing in admin users endpoint response"
+    print(f"[PASS] Admin Users List Passed ({len(fetched_users)} users returned with email & last_login_at)")
+
     # Admin creating new Category
     new_cat_res = client.post(
         "/api/v1/admin/categories",

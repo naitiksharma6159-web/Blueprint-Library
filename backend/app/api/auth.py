@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Any, Optional
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
@@ -22,12 +23,14 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)) -> Any:
         )
     
     hashed_password = get_password_hash(user_in.password)
+    now = datetime.now(timezone.utc)
     new_user = User(
         email=user_in.email,
         password_hash=hashed_password,
         full_name=user_in.full_name,
         role=user_in.role if user_in.role in ["READER", "ADMIN"] else "READER",
-        is_active=True
+        is_active=True,
+        last_login_at=now
     )
     db.add(new_user)
     db.commit()
@@ -87,6 +90,10 @@ async def login(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Inactive user account."
         )
+
+    user.last_login_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(user)
 
     access_token = create_access_token(subject=user.id, role=user.role)
     return Token(

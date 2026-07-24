@@ -47,3 +47,10 @@ export const deleteChapterAdminApi = async (chapterId) => {
   const response = await apiClient.delete(`/admin/chapters/${chapterId}`);
   return response.data;
 };
+
+// Users List
+export const getAdminUsersApi = async (params = {}) => {
+  const response = await apiClient.get('/admin/users', { params });
+  return response.data;
+};
+
